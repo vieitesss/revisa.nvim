@@ -8,7 +8,8 @@ local target = require("revisa.target")
 --
 --   available() -> ok, why
 --   recipients() -> list of { harness, cwd, state, location? }
---     plus what deliver needs, or nil after reporting why it failed
+--     plus what deliver needs, or nil after reporting why it failed.
+--     here marks the window the plugin runs in, ownSession its session
 --   deliver(recipient, message, branch) -> nil, error text or "retry"
 --   confirm = true asks before typing into the recipient
 --
@@ -24,7 +25,7 @@ local pickPrompt = "revisa: send the comments to"
 local offHint = 'revisa: :Revisa send is off, setup({ notify = "auto" |'
     .. ' "recado" | "rex" })'
 
-local noNotifier = "revisa: :Revisa send needs rex, with REX_SESSION set"
+local noNotifier = "revisa: :Revisa send needs rex, with REX_BLOCK set"
     .. " and rex on PATH, or recado on PATH"
 
 function M.setup(options)
@@ -114,7 +115,6 @@ end
 local function order(recipients, worktree)
     local wanted = root(worktree)
     local common = project(worktree)
-    local here = vim.env.REX_SESSION or ""
     local function rank(recipient)
         local dir = recipient.cwd
         if dir and wanted and root(dir) == wanted then
@@ -123,7 +123,7 @@ local function order(recipients, worktree)
         if dir and common and project(dir) == common then
             return 2
         end
-        if here ~= "" and recipient.session == here then
+        if recipient.ownSession then
             return 3
         end
         return 4

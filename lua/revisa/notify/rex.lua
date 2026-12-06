@@ -12,12 +12,12 @@ local unnamedWindow = "^Window %x+$"
 local terminal = "com.superlogical.terminal"
 
 -- unavailable is the one reason every rex feature reports: both the
--- session it runs in and the executable are required.
-local unavailable = "revisa: rex needs REX_SESSION set and rex on PATH"
+-- block it runs in and the executable are required.
+local unavailable = "revisa: rex needs REX_BLOCK set and rex on PATH"
 
--- session is the rex session the plugin runs in, empty outside rex.
-local function session()
-    return vim.env.REX_SESSION or ""
+-- blockID is the rex block the plugin runs in, empty outside rex.
+local function blockID()
+    return vim.env.REX_BLOCK or ""
 end
 
 -- run runs one rex command and returns its output, or nil and the
@@ -40,7 +40,7 @@ end
 -- M.available reports whether rex can open a pane or take a message
 -- from here.
 function M.available()
-    if session() == "" or vim.fn.executable("rex") ~= 1 then
+    if blockID() == "" or vim.fn.executable("rex") ~= 1 then
         return false, unavailable
     end
     return true
@@ -131,16 +131,17 @@ local function windows(id)
     return found
 end
 
--- ownWindow is the window the plugin runs in: the one block ls puts its
--- block in.
-local function ownWindow(listedBlocks)
-    local blockID = vim.env.REX_BLOCK
-    if blockID == nil or blockID == "" then
+-- ownBlock is the plugin's block among the blocks of one session, nil
+-- when this session does not hold it. The session that holds it is the
+-- session the plugin runs in.
+local function ownBlock(listedBlocks)
+    local id = blockID()
+    if id == "" then
         return nil
     end
-    for _, block in ipairs(listedBlocks) do
-        if block.block_id == blockID then
-            return block.window_id
+    for _, listed in ipairs(listedBlocks) do
+        if listed.block_id == id then
+            return listed
         end
     end
     return nil
@@ -386,7 +387,7 @@ function M.recipients()
             cli.error(failed)
             return nil
         end
-        local ownID = ownWindow(listedBlocks)
+        local mine = ownBlock(listedBlocks)
         local byID = {}
         for _, window in ipairs(listed) do
             byID[window.id] = window
@@ -416,7 +417,9 @@ function M.recipients()
                         state = state(reports[1]),
                         window = window,
                         site = window and window.sites[block.block_id],
-                        here = window ~= nil and window.id == ownID,
+                        here = mine ~= nil and window ~= nil
+                            and window.id == mine.window_id,
+                        ownSession = mine ~= nil,
                         at = #sessionRecipients + 1,
                     }
                 end

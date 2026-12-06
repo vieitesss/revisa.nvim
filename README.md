@@ -46,7 +46,7 @@ plugin loads. See `:help revisa-install`.
    selection. Write the body and save it with `:w`.
 3. Tell the agent: `:Revisa send` lists the agents you can reach and points
    the one you pick at the waiting comments. It needs Rex or Recado. It
-   uses Rex when `REX_SESSION` is set and `rex` is on `PATH`, else Recado
+   uses Rex when `REX_BLOCK` is set and `rex` is on `PATH`, else Recado
    when it is on `PATH`. To pick one, call
    `require("revisa").setup({ notify = "rex" })`, or `"recado"`, or `"none"`
    to turn sending off.

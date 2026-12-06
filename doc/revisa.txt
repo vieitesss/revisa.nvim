@@ -24,7 +24,7 @@ The plugin uses the revisa CLI. It looks for an executable named revisa on PATH,
 then for bin/revisa inside the plugin directory. If neither exists, an error
 names both locations. The CLI is the only code that reads or writes comments.
 
-|:Revisa-send| needs Rex or Recado. Both are optional. Rex needs REX_SESSION
+|:Revisa-send| needs Rex or Recado. Both are optional. Rex needs REX_BLOCK
 set and rex on PATH. Recado needs recado on PATH. With neither, the command
 reports that and sends nothing.
 
@@ -197,7 +197,7 @@ COMMANDS                                                      *revisa-commands*
 :Revisa send [WORKTREE]                                         *:Revisa-send*
     Tell an agent that comments are waiting on a branch. It reaches the
     agent through a notifier, Rex or Recado, chosen by notify in
-    |revisa-setup|. By default it uses Rex when REX_SESSION is set and rex
+    |revisa-setup|. By default it uses Rex when REX_BLOCK is set and rex
     is on PATH, else Recado when recado is on PATH. A notifier that is not
     available reports why and sends nothing.
 
@@ -445,9 +445,9 @@ For configurations that expect a setup function, this is supported: >
 The only option is notify, which chooses the notifier |:Revisa-send| reaches
 agents through: >
 
-    "auto"      Rex when REX_SESSION is set and rex is on PATH, else
+    "auto"      Rex when REX_BLOCK is set and rex is on PATH, else
                 Recado when recado is on PATH, else an error. The default.
-    "rex"       Rex, which needs REX_SESSION set and rex on PATH.
+    "rex"       Rex, which needs REX_BLOCK set and rex on PATH.
     "recado"    Recado, which must be on PATH.
     "none"      Do not notify agents.
 <
