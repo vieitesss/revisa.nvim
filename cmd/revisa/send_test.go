@@ -136,7 +136,7 @@ func sendCase(t *testing.T, dir, stub string, env ...string) {
 	headless(t, dir, "send.lua", append([]string{
 		"RECADO_STUB=" + stub,
 		"PATH=" + notifierPath(t, stub),
-		"REX_SESSION=",
+		"REX_BLOCK=",
 	}, env...)...)
 }
 
@@ -156,7 +156,7 @@ func TestBufferSendUnavailable(t *testing.T) {
 			want:    "recado is not on PATH",
 		},
 		"auto without a notifier": {
-			want: "needs rex, with REX_SESSION set and rex on PATH," +
+			want: "needs rex, with REX_BLOCK set and rex on PATH," +
 				" or recado on PATH",
 		},
 	}
@@ -417,9 +417,9 @@ func TestBufferSendRunsInTheExplicitWorktree(t *testing.T) {
 func TestBufferSendFallsBackToRecado(t *testing.T) {
 	cases := map[string]string{
 		"outside Rex": "",
-		"rex missing": "session:one",
+		"rex missing": "block:01ME",
 	}
-	for name, session := range cases {
+	for name, block := range cases {
 		t.Run(name, func(t *testing.T) {
 			p, home := homeProject(t)
 			linked := p.worktrees[1]
@@ -430,7 +430,7 @@ func TestBufferSendFallsBackToRecado(t *testing.T) {
 			))
 			sendCase(t, linked, stub,
 				"HOME="+home,
-				"REX_SESSION="+session,
+				"REX_BLOCK="+block,
 				"REVISA_CASE=picker",
 				"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
 				"REVISA_SETTING=",

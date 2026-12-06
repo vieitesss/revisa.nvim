@@ -1,7 +1,7 @@
 local api = vim.api
 local buf, win = H.open()
 vim.env.PATH = vim.env.REVISA_STUBS .. ":" .. vim.env.PATH
-vim.env.REX_SESSION = "test"
+vim.env.REX_BLOCK = "block:test"
 local messages = H.notifications()
 
 local cases = {

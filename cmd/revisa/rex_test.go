@@ -288,13 +288,12 @@ func assertNoCapture(t *testing.T, stub string) {
 	}
 }
 
-func rexCase(t *testing.T, dir, stub, session string, env ...string) {
+func rexCase(t *testing.T, dir, stub, block string, env ...string) {
 	t.Helper()
 	headless(t, dir, "rex.lua", append([]string{
 		"REX_STUB=" + stub,
 		"PATH=" + notifierPath(t, stub),
-		"REX_SESSION=" + session,
-		"REX_BLOCK=block:01ME",
+		"REX_BLOCK=" + block,
 	}, env...)...)
 	assertNoCapture(t, stub)
 }
@@ -368,7 +367,7 @@ func TestBufferRexListsProgramsInOrder(t *testing.T) {
 			}
 			stub := rexStub(t, leftSession(linked, main, elsewhere),
 				rightSession(main, outside))
-			rexCase(t, linked, stub, "session:one",
+			rexCase(t, linked, stub, "block:01ME",
 				"HOME="+home,
 				"REVISA_CASE=send",
 				"REVISA_SETTING=rex",
@@ -394,6 +393,63 @@ func TestBufferRexListsProgramsInOrder(t *testing.T) {
 	}
 }
 
+// TestBufferRexRanksOwnSessionFirst puts a block of the session the
+// plugin runs in before one of another session, when neither works in
+// the worktree.
+func TestBufferRexRanksOwnSessionFirst(t *testing.T) {
+	p, home := homeProject(t)
+	linked := p.worktrees[1]
+	writeFile(t, linked, "src/a.lua", "anchor\n")
+	elsewhere := filepath.Join(home, "elsewhere")
+	outside := filepath.Join(home, "outside")
+	for _, dir := range []string{elsewhere, outside} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stub := rexStub(t,
+		rexSession{
+			ID: "session:two", Label: "other",
+			Windows: []rexWindow{{ID: "window:OTHER"}},
+			Blocks: []rexBlock{
+				{ID: "block:02FAR", Window: "window:OTHER",
+					Cwd: outside, Harness: "claude", State: "idle"},
+			},
+		},
+		rexSession{
+			ID: "session:one", Label: "revisa_nvim",
+			Windows: []rexWindow{
+				{ID: "window:ONE", Label: "Window 11111111"},
+				{ID: "window:TWO", Label: "Window 22222222"},
+			},
+			Blocks: []rexBlock{
+				{ID: "block:01ME", Window: "window:TWO", Cwd: linked,
+					Harness: "nvim"},
+				{ID: "block:01HOME", Window: "window:ONE",
+					Cwd: elsewhere, Harness: "pi", State: "idle"},
+			},
+		},
+	)
+	rexCase(t, linked, stub, "block:01ME",
+		"HOME="+home,
+		"REVISA_CASE=send",
+		"REVISA_SETTING=rex",
+		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
+		"REVISA_PANES="+strings.Join([]string{
+			"pi      ~/elsewhere    idle  [revisa_nvim › tab 1]",
+			"claude  ~/outside      idle  [other]",
+		}, "\n"),
+		"REVISA_PICK=1,1",
+		"REVISA_SENT=pi in revisa_nvim › tab 1")
+	want := [][]string{
+		{"send", "-s", "session:one", "-b", "block:01HOME",
+			reviewMessage},
+		{"send-key", "-s", "session:one", "-b", "block:01HOME",
+			"enter"},
+	}
+	equalCommands(t, "delivery", want, rexDelivery(t, stub))
+}
+
 func TestBufferRexNamesTabs(t *testing.T) {
 	p, home := homeProject(t)
 	linked := p.worktrees[1]
@@ -416,7 +472,7 @@ func TestBufferRexNamesTabs(t *testing.T) {
 				Harness: "claude", State: "idle"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -453,7 +509,7 @@ func TestBufferRexLeavesOneUnnamedWindowAlone(t *testing.T) {
 				Harness: "claude", State: "idle"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=cancel",
 		"REVISA_SETTING=rex",
@@ -498,7 +554,7 @@ func TestBufferRexTellsApartPanes(t *testing.T) {
 				Harness: "nvim"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -548,7 +604,7 @@ func TestBufferRexTellsApartTiledAndFloating(t *testing.T) {
 				Harness: "nvim"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -595,7 +651,7 @@ func TestBufferRexNamesPanesByWindowHalf(t *testing.T) {
 				Harness: "claude", State: "idle"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -650,7 +706,7 @@ func TestBufferRexNamesCornerPanes(t *testing.T) {
 				Cwd: linked, Harness: "claude", State: "idle"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -700,7 +756,7 @@ func TestBufferRexNumbersFloatingPanes(t *testing.T) {
 				Harness: "nvim"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -740,7 +796,7 @@ func TestBufferRexNumbersPanesWithoutALayout(t *testing.T) {
 				Harness: "claude", State: "idle"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -787,7 +843,7 @@ func TestBufferRexNamesPanesAgainstTheWholeWindow(t *testing.T) {
 				Harness: "claude", State: "idle"},
 		},
 	})
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -840,7 +896,7 @@ func TestBufferRexTieOrderKeepsSessionOrder(t *testing.T) {
 			},
 		},
 	)
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"HOME="+home,
 		"REVISA_CASE=send",
 		"REVISA_SETTING=rex",
@@ -883,7 +939,7 @@ func TestBufferRexCancelTypesNothing(t *testing.T) {
 						Harness: "claude", State: "working"},
 				},
 			})
-			rexCase(t, linked, stub, "session:one",
+			rexCase(t, linked, stub, "block:01ME",
 				"HOME="+home,
 				"REVISA_CASE=cancel",
 				"REVISA_SETTING=rex",
@@ -900,11 +956,11 @@ func TestBufferRexCancelTypesNothing(t *testing.T) {
 
 func TestBufferRexUnavailable(t *testing.T) {
 	cases := map[string]struct {
-		session string
-		stub    bool
+		block string
+		stub  bool
 	}{
-		"send without a session": {"", true},
-		"send without rex":       {"session:one", false},
+		"send without a block": {"", true},
+		"send without rex":     {"block:01ME", false},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -920,10 +976,10 @@ func TestBufferRexUnavailable(t *testing.T) {
 			if c.stub {
 				path = stub
 			}
-			rexCase(t, linked, stub, c.session,
+			rexCase(t, linked, stub, c.block,
 				"REVISA_CASE=unavailable",
 				"REVISA_SETTING=rex",
-				"REVISA_ERROR=REX_SESSION set and rex on PATH",
+				"REVISA_ERROR=REX_BLOCK set and rex on PATH",
 				"PATH="+notifierPath(t, path))
 			if calls := stubCalls(t, stub); calls != 0 {
 				t.Errorf("rex was called %d times", calls)
@@ -947,7 +1003,7 @@ func TestBufferRexIsTheDefaultInRex(t *testing.T) {
 		stubAgent{ID: "recado-agent", Harness: "pi", Live: true,
 			Cwd: linked, State: "idle"},
 	))
-	rexCase(t, linked, stub, "session:one",
+	rexCase(t, linked, stub, "block:01ME",
 		"REVISA_CASE=send",
 		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
 		"REVISA_PANES=claude  "+linked+"  feat/x  idle  [revisa_nvim]",
