@@ -293,6 +293,7 @@ func rexCase(t *testing.T, dir, stub, block string, env ...string) {
 	headless(t, dir, "rex.lua", append([]string{
 		"REX_STUB=" + stub,
 		"PATH=" + notifierPath(t, stub),
+		"REX_SESSION=",
 		"REX_BLOCK=" + block,
 	}, env...)...)
 	assertNoCapture(t, stub)
