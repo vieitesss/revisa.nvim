@@ -126,34 +126,18 @@ elseif case == "deleted-outdated" then
         return function()
             local _, new = check_diff()
             local buf = api.nvim_win_get_buf(new)
+            -- The empty new side has no line the outdated comment could
+            -- draw on: no sign, no virtual line, only the summary.
             H.equal({}, H.signs(buf))
-            H.equal({
-                {
-                    row = 1,
-                    above = true,
-                    lines = {
-                        { { "outdated (1)", "RevisaOutdated" } },
-                        { { "Gone with the file", "RevisaComment" } },
-                        { { "was: package gone", "RevisaWas" } },
-                    },
-                },
-            }, H.virtual(buf))
+            H.equal({}, H.virtual(buf))
             H.equal({ { "revisa: 1 outdated", "RevisaOutdated" } },
                 H.text(buf))
             vim.o.lines = 20
             vim.o.columns = 100
             local rows = H.screen()
-            local heading = H.row(rows, "outdated (1)")
-            assert(heading and heading > 1,
-                "block not rendered: " .. vim.inspect(rows))
-            assert(rows[heading + 1]:find("Gone with the file", 1, true),
-                "body not rendered: " .. vim.inspect(rows))
-            assert(rows[heading + 2]:find("was: package gone", 1, true),
-                "was: not rendered: " .. vim.inspect(rows))
-            local summary = H.row(rows, "revisa: 1 outdated")
-            assert(summary and summary < heading,
-                "summary not rendered above the block: "
-                .. vim.inspect(rows))
+            assert(H.row(rows, "revisa: 1 outdated"),
+                "summary not rendered: " .. vim.inspect(rows))
+            H.equal(nil, H.row(rows, "Gone with the file"))
         end
     end
 elseif case == "editable" then

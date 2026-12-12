@@ -64,7 +64,6 @@ func placementProject(t *testing.T) (p project, base, head string) {
 	head = git(t, linked, "rev-parse", "HEAD")
 	writeFile(t, linked, "src/b.lua", "other\n")
 	writeFile(t, linked, "src/outdated.lua", "one\ntwo\n")
-	writeFile(t, linked, "src/outdated-long.lua", "one\ntwo\nthree\n")
 	writeFile(t, linked, "src/wrap.txt", placementWrapFile)
 	comments := []storedComment{
 		{"01JC8Z7K3M9QX2V5T1R4N6P8WY", "src/a.lua", "new",
@@ -82,8 +81,6 @@ func placementProject(t *testing.T) (p project, base, head string) {
 			"not here", "Gone line", head, "", "", 2, 2},
 		{"01JC8Z7K3M9QX2V5T1R4N6P8Y3", "src/outdated.lua", "new",
 			"also gone", "Another body", head, "", "", 1, 1},
-		{"01JC8Z7K3M9QX2V5T1R4N6P8X4", "src/outdated-long.lua", "new",
-			"local value = something", "Gone line", head, "", "", 3, 3},
 		{"01JC8Z7K3M9QX2V5T1R4N6P8X5", "src/wrap.txt", "new",
 			"first line", "before\n\nafter", head, "", "", 1, 1},
 		{"01JC8Z7K3M9QX2V5T1R4N6P8X6", "src/wrap.txt", "new",
@@ -114,8 +111,6 @@ func TestBufferCommentPlacementAndWrapping(t *testing.T) {
 	headless(t, linked, "placement.lua",
 		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
 		"REVISA_OUTDATED="+filepath.Join(linked, "src/outdated.lua"),
-		"REVISA_OUTDATED_LONG="+
-			filepath.Join(linked, "src/outdated-long.lua"),
 		"REVISA_WRAP="+filepath.Join(linked, "src/wrap.txt"),
 		"REVISA_BASE="+base,
 		"REVISA_HEAD="+head)

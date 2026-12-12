@@ -64,19 +64,6 @@ local function body_lines(comment, width)
     return out
 end
 
-local function was_lines(comment, width)
-    local out = {}
-    if type(comment.anchor_text) ~= "string" then
-        return out
-    end
-    for _, current in ipairs(vim.split(comment.anchor_text, "\n",
-        { plain = true }))
-    do
-        vim.list_extend(out, lines(current, "RevisaWas", width, "was: "))
-    end
-    return out
-end
-
 local function anchored(comment, resolved, width)
     local placed = {
         kind = "anchored",
@@ -109,11 +96,7 @@ function M.place(comment, target, line_count, with_resolved, width)
         return { kind = "hidden" }
     end
     if comment.condition == "outdated" then
-        return {
-            kind = "marker",
-            body = body_lines(comment, width),
-            was = was_lines(comment, width),
-        }
+        return { kind = "outdated" }
     end
     if type(comment.line_end) ~= "number" or comment.line_end > line_count
     then

@@ -84,22 +84,10 @@ H.equal({
 }, H.virtual(old))
 H.equal(nil, H.text(old))
 
--- a comment whose anchor text is gone draws in the end block
+-- an outdated comment has no current lines, so it is counted and not drawn
 local gone = open(vim.env.REVISA_OUTDATED)
 H.equal({}, H.signs(gone))
-H.equal({
-    {
-        row = 2,
-        above = true,
-        lines = {
-            { { "outdated (2)", "RevisaOutdated" } },
-            { { "Gone line", "RevisaComment" } },
-            { { "was: not here", "RevisaWas" } },
-            { { "Another body", "RevisaComment" } },
-            { { "was: also gone", "RevisaWas" } },
-        },
-    },
-}, H.virtual(gone))
+H.equal({}, H.virtual(gone))
 H.equal({ { "revisa: 2 outdated", "RevisaOutdated" } }, H.text(gone))
 
 -- a non-file target draws nothing and says why
@@ -132,25 +120,4 @@ H.equal({
         "with more details" },
 }, bodies(wrap))
 
--- the was: lines of an end block comment wrap too
-local long = open(vim.env.REVISA_OUTDATED_LONG)
-local also = api.nvim_open_win(long, true, {
-    relative = "editor", row = 0, col = 0, width = 20, height = 6,
-    style = "minimal",
-})
-vim.wo[also].signcolumn = "no"
-require("revisa").refresh(long)
-H.equal({
-    {
-        row = 3,
-        above = true,
-        lines = {
-            { { "outdated (1)", "RevisaOutdated" } },
-            { { "Gone line", "RevisaComment" } },
-            { { "was: local value =", "RevisaWas" } },
-            { { "something", "RevisaWas" } },
-        },
-    },
-}, H.virtual(long))
-api.nvim_win_close(also, true)
 api.nvim_win_close(win, true)

@@ -99,7 +99,7 @@ func TestBufferDiffDeletedFileHasEmptyNewSide(t *testing.T) {
 	})
 }
 
-func TestBufferDiffDeletedFileShowsOutdatedBlock(t *testing.T) {
+func TestBufferDiffDeletedFileShowsOutdatedSummary(t *testing.T) {
 	p, linked := changesProject(t)
 	writeFile(t, linked, "src/gone.go", "package gone\n")
 	addOK(t, linked, "--path", "src/gone.go", "--lines", "1",

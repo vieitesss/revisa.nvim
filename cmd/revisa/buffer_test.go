@@ -501,7 +501,7 @@ func TestBufferCommentOnLine(t *testing.T) {
 	}
 }
 
-func TestBufferOutdatedCommentsDrawEndBlock(t *testing.T) {
+func TestBufferOutdatedCommentDrawsNoLine(t *testing.T) {
 	p, _ := reviewProject(t)
 	linked := p.worktrees[1]
 	addOK(t, linked, "--path", "src/a.lua", "--lines", "5",

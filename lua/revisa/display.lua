@@ -72,17 +72,6 @@ local function body(buf, placed)
     })
 end
 
-local function block(markers)
-    local lines = {
-        { { "outdated (" .. #markers .. ")", "RevisaOutdated" } },
-    }
-    for _, placed in ipairs(markers) do
-        vim.list_extend(lines, placed.body)
-        vim.list_extend(lines, placed.was)
-    end
-    return lines
-end
-
 -- draw draws one file version's comments into buf, replacing the last
 -- draw. moved overrides where a comment sits, for a redraw that follows
 -- lines moving under it. items remembers where each drawable comment went,
@@ -119,7 +108,7 @@ local function draw(buf, target, comments, moved)
                 first = one.line_start,
                 last = one.line_end,
             }
-        elseif one.kind == "marker" then
+        elseif one.kind == "outdated" then
             items[#items + 1] = { comment = comment, last = count }
         end
     end
@@ -144,26 +133,20 @@ local function draw(buf, target, comments, moved)
             end
         end
     end
-    local markers = {}
+    local outdated = 0
     for _, one in ipairs(placed) do
         if one.kind == "anchored" then
             body(buf, one)
-        elseif one.kind == "marker" then
-            markers[#markers + 1] = one
+        elseif one.kind == "outdated" then
+            outdated = outdated + 1
         end
     end
-    if #markers == 0 then
+    if outdated == 0 then
         return
     end
-    -- virt_lines_above on the line past the end is what renders below the
-    -- last line: the same extmark without it is stored but never drawn.
-    api.nvim_buf_set_extmark(buf, namespace, count, 0, {
-        virt_lines = block(markers),
-        virt_lines_above = true,
-    })
     api.nvim_buf_set_extmark(buf, namespace, 0, 0, {
         virt_text = {
-            { "revisa: " .. #markers .. " outdated", "RevisaOutdated" },
+            { "revisa: " .. outdated .. " outdated", "RevisaOutdated" },
         },
         virt_text_pos = "right_align",
     })
@@ -189,9 +172,9 @@ function M.refresh(buf)
 end
 
 -- at says which comments :Revisa edit may change on line: those drawn
--- there, else every comment drawn in the buffer, each with the line the
--- editor opens below it. It answers from the last draw, so it agrees with
--- what the window shows.
+-- there, else every comment in the buffer, the outdated ones included,
+-- each with the line the editor opens below it. It answers from the last
+-- draw, so it agrees with what the window shows.
 function M.at(buf, line)
     local last = drawn[buf]
     if not last then

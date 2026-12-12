@@ -111,8 +111,8 @@ COMMANDS                                                      *revisa-commands*
     anchored comment, that comment opens in the |revisa-editor|, holding
     its body; with several there, pick one with |vim.ui.select|. With the
     cursor on no comment, pick from every comment drawn in the buffer,
-    the outdated ones of the end block included. Each choice is labelled
-    with its lines, or its condition, and its first body line.
+    the outdated ones included. Each choice is labelled with its lines, or
+    its condition, and its first body line.
 
     Modified buffers are refused with "save the buffer before editing".
 
@@ -334,31 +334,22 @@ appear inline too:
     - The full body, then the reply, as virtual lines below the last line.
       The first reply line starts with "reply: ".
 
-The plugin lists only the worktree's checked-out branch. Only outdated
-comments appear in the end block. An outdated comment has no current lines
-to draw on: its anchor text is gone. It is not drawn on a guessed line.
-Instead one block of virtual lines below the last line starts with a
-heading and holds each comment's body and was: lines: >
-
-    outdated (2)
-    Handle nil here
-    was: local x = y
-    was: if x then
-    Another body
-    was: run(x)
-<
-While the block is not empty, the first line shows a right-aligned summary
-in RevisaOutdated: >
+The plugin lists only the worktree's checked-out branch. An outdated
+comment has no current lines to draw on: its anchor text is gone, so the
+plugin draws no sign and no virtual line for it rather than guess a line.
+While the file has outdated comments, its first line shows a right-aligned
+summary in RevisaOutdated: >
 
     revisa: 2 outdated
 <
-An empty block has no summary. The block is virtual: it changes no buffer
-line and is not written by :write. |:Revisa-refresh| redraws it, and when the
-anchor text comes back the comment returns to its line with no marker. The
-empty new side of a deleted file in the diff view shows the same block.
+The summary is virtual: it changes no buffer line and is not written by
+:write. |:Revisa-refresh| redraws it, and when the anchor text comes back
+the comment returns to its line and the summary goes away. The empty new
+side of a deleted file in the diff view shows the same summary.
+|:Revisa-edit| lists every outdated comment.
 
-Virtual lines never wrap with 'wrap', so revisa wraps every body, reply and
-was: line itself. The width is the text width of the narrowest window
+Virtual lines never wrap with 'wrap', so revisa wraps every body and reply
+line itself. The width is the text width of the narrowest window
 showing the buffer, kept between 20 and 80 columns. A line breaks after
 the last space that fits, or inside a word wider than the width, and keeps
 its leading indent. Resizing a window wraps the comments again.
@@ -377,7 +368,6 @@ Highlight groups use default links, which users can override:
     RevisaResolved      DiagnosticSignOk                     *RevisaResolved*
     RevisaReply         DiagnosticOk                            *RevisaReply*
     RevisaOutdated      DiagnosticWarn                     *RevisaOutdated*
-    RevisaWas           Comment                                 *RevisaWas*
 
 ==============================================================================
 PROJECTS                                                      *revisa-projects*
