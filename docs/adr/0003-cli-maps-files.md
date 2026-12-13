@@ -46,3 +46,11 @@ The plugin runs no git command to place a comment, and the CLI refuses an
 absolute path outside the project with exit code 1. The rules live in
 `internal/project` and are pinned there; the headless tests check only that
 the plugin hands over the absolute path it shows.
+
+The path the plugin hands over is the one the buffer was opened with, recorded
+when the buffer opens (BufReadPre, BufNewFile and BufFilePost, and for buffers
+already open when the plugin loads). Neovim resolves directory symlinks in
+buffer names and `:cd` rewrites short names, so reading `bufname()` when the
+comment is made would already have lost the typed path. Reading `bufname()`
+then, or resolving the file to its real path, was rejected: both change the
+stored identity.

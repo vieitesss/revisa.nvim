@@ -20,3 +20,25 @@ are enforced by `just check`. Reviewers skip what `just check` catches.
   	// use exit
   }
   ```
+
+- Exit 2 only for flag or argument shape errors. Exit 1 for any failure that
+  depends on repository, file or store state.
+- Check git-only flags ("needs a git repository") before flag-shape checks.
+- Put comment rules in `internal/project` methods. `cmd/revisa` only checks
+  flag shape, formats output and maps errors to exit codes.
+
+## Lua
+
+- Lua locals and functions use camelCase.
+- Measure display width with `vim.fn.strdisplaywidth`, never `#` or
+  `string.len`.
+- Document the public `require('revisa')` API. Comment an internal export only
+  for a contract its signature cannot state. Keep comments that point to a
+  recorded decision.
+
+## Tests
+
+- A test whose child process inherits `os.Environ()` sets or blanks every
+  variable the code reads (`REX_BLOCK`, `REX_SESSION`, ...).
+- Headless tests of virtual lines assert the rendered screen (`H.screen()`),
+  not only the extmark.
