@@ -80,7 +80,7 @@ end
 
 -- pick runs chosen on the drawn comment on the cursor line, else on one the
 -- user picks from every comment drawn in the buffer, the outdated ones
--- included.
+-- included. Canceling the picker runs nothing.
 local function pick(buf, verb, chosen)
     local line = api.nvim_win_get_cursor(0)[1]
     local items = display.at(buf, line)
@@ -92,7 +92,11 @@ local function pick(buf, verb, chosen)
         vim.ui.select(items, {
             prompt = verb:sub(1, 1):upper() .. verb:sub(2) .. " comment",
             format_item = label,
-        }, chosen)
+        }, function(picked)
+            if picked then
+                chosen(picked)
+            end
+        end)
     end
 end
 

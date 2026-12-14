@@ -86,3 +86,18 @@ func TestBufferEditEmptySaveDeletes(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+func TestBufferPickerCancelChangesNothing(t *testing.T) {
+	p, _ := reviewProject(t)
+	linked := p.worktrees[1]
+	addOK(t, linked, "--path", "src/a.lua", "--lines", "2",
+		"--body", "Handle nil")
+	addOK(t, linked, "--path", "src/a.lua", "--lines", "2",
+		"--body", "And the error")
+	headless(t, linked, "picker-cancel.lua",
+		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
+		"REVISA_WORKTREE="+linked)
+	if got := listJSON(t, linked); len(got) != 2 {
+		t.Errorf("got %v", got)
+	}
+}
