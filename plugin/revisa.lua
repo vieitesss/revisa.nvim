@@ -30,6 +30,8 @@ api.nvim_create_user_command("Revisa", function(command)
         require("revisa").comment(command.line1, command.line2)
     elseif name == "edit" then
         require("revisa").edit()
+    elseif name == "delete" then
+        require("revisa").delete()
     elseif name == "refresh" then
         require("revisa").refresh()
     elseif name == "resolved" then
@@ -40,14 +42,16 @@ api.nvim_create_user_command("Revisa", function(command)
         require("revisa").send(rest)
     else
         require("revisa.cli").error(
-            "revisa: use comment, edit, refresh, resolved, review or send")
+            "revisa: use comment, edit, delete, refresh, resolved, "
+                .. "review or send")
     end
 end, {
     nargs = "*",
     range = true,
     complete = function()
         return {
-            "comment", "edit", "refresh", "resolved", "review", "send",
+            "comment", "edit", "delete", "refresh", "resolved", "review",
+            "send",
         }
     end,
 })
@@ -61,6 +65,10 @@ vim.keymap.set("x", "<Plug>(revisa-comment)",
 
 vim.keymap.set("n", "<Plug>(revisa-edit)", function()
     require("revisa").edit()
+end)
+
+vim.keymap.set("n", "<Plug>(revisa-delete)", function()
+    require("revisa").delete()
 end)
 
 local group = api.nvim_create_augroup("revisa", { clear = true })

@@ -3,7 +3,8 @@ local api = vim.api
 local padding = api.nvim_create_namespace("revisa.padding")
 
 -- open shows the comment editor below line last of buf, holding body when
--- one is given. save gets the text on :w and returns true when it stored it.
+-- one is given. save gets the text on :w, empty included, and returns true
+-- when the editor is done with it, so it closes.
 function M.open(buf, last, save, body)
     local source = api.nvim_get_current_win()
     local text = api.nvim_buf_get_lines(buf, last - 1, last, false)[1]
@@ -100,7 +101,7 @@ function M.open(buf, last, save, body)
     local function write()
         local body = table.concat(
             api.nvim_buf_get_lines(editor, 0, -1, false), "\n")
-        if vim.trim(body) == "" or save(body) then
+        if save(body) then
             close()
         end
     end

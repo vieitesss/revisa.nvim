@@ -1,6 +1,7 @@
 package main_test
 
 import (
+	"path/filepath"
 	"testing"
 )
 
@@ -40,5 +41,48 @@ func TestDeleteErrors(t *testing.T) {
 	}
 	if got := listJSON(t, wt); len(got) != 1 || got[0]["body"] != "b" {
 		t.Errorf("comment changed: %v", got)
+	}
+}
+
+func TestBufferDeleteConfirmed(t *testing.T) {
+	p, _ := reviewProject(t)
+	linked := p.worktrees[1]
+	addOK(t, linked, "--path", "src/a.lua", "--lines", "2",
+		"--body", "Handle nil")
+	headless(t, linked, "delete.lua",
+		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
+		"REVISA_WORKTREE="+linked)
+	if got := listJSON(t, linked); len(got) != 0 {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestBufferDeletePicksTheOutdatedComment(t *testing.T) {
+	p, _ := reviewProject(t)
+	linked := p.worktrees[1]
+	addOK(t, linked, "--path", "src/a.lua", "--lines", "5",
+		"--body", "This text is gone")
+	addOK(t, linked, "--path", "src/a.lua", "--lines", "2", "--body", "Kept")
+	writeFile(t, linked, "src/a.lua", "local a = 1\nlocal x = y\nif x then\n"+
+		"  run(x)\n")
+	headless(t, linked, "delete-picker.lua",
+		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
+		"REVISA_WORKTREE="+linked)
+	got := listJSON(t, linked)
+	if len(got) != 1 || got[0]["body"] != "Kept" {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestBufferEditEmptySaveDeletes(t *testing.T) {
+	p, _ := reviewProject(t)
+	linked := p.worktrees[1]
+	addOK(t, linked, "--path", "src/a.lua", "--lines", "2",
+		"--body", "Original")
+	headless(t, linked, "edit-empty-delete.lua",
+		"REVISA_FILE="+filepath.Join(linked, "src/a.lua"),
+		"REVISA_WORKTREE="+linked)
+	if got := listJSON(t, linked); len(got) != 0 {
+		t.Errorf("got %v", got)
 	}
 }
