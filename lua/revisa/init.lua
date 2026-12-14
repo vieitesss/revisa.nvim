@@ -62,32 +62,37 @@ function M.comment(first, last)
     end)
 end
 
-local function label(item)
-    local where = item.comment.condition
-    if item.first then
-        where = "line " .. item.first
-        if item.last ~= item.first then
-            where = "lines " .. item.first .. "-" .. item.last
-        end
+-- whereText names the lines item covers, or its condition when it covers
+-- none.
+local function whereText(item)
+    if not item.first then
+        return item.comment.condition
     end
-    return where .. ": " .. vim.split(item.comment.body, "\n")[1]
+    if item.last == item.first then
+        return "line " .. item.first
+    end
+    return "lines " .. item.first .. "-" .. item.last
 end
 
--- pick runs open on the drawn comment on the cursor line, else on one the
+local function label(item)
+    return whereText(item) .. ": " .. vim.split(item.comment.body, "\n")[1]
+end
+
+-- pick runs chosen on the drawn comment on the cursor line, else on one the
 -- user picks from every comment drawn in the buffer, the outdated ones
 -- included.
-local function pick(buf, verb, open)
+local function pick(buf, verb, chosen)
     local line = api.nvim_win_get_cursor(0)[1]
     local items = display.at(buf, line)
     if #items == 0 then
         cli.error("revisa: no comment to " .. verb .. " in this buffer")
     elseif #items == 1 then
-        open(items[1])
+        chosen(items[1])
     else
         vim.ui.select(items, {
             prompt = verb:sub(1, 1):upper() .. verb:sub(2) .. " comment",
             format_item = label,
-        }, open)
+        }, chosen)
     end
 end
 
@@ -105,13 +110,9 @@ end
 -- condition when it has none, as the picker's label names it.
 local function deleteQuestion(item)
     if not item.first then
-        return "Delete " .. item.comment.condition .. " comment? [Y/n] "
+        return "Delete " .. whereText(item) .. " comment? [Y/n] "
     end
-    local where = "line " .. item.first
-    if item.last ~= item.first then
-        where = "lines " .. item.first .. "-" .. item.last
-    end
-    return "Delete comment on " .. where .. "? [Y/n] "
+    return "Delete comment on " .. whereText(item) .. "? [Y/n] "
 end
 
 -- askDelete deletes item from the store when the answer is yes, then
