@@ -117,9 +117,29 @@ COMMANDS                                                      *revisa-commands*
     Modified buffers are refused with "save the buffer before editing".
 
     Saving stores the new body with `revisa edit <id> --body <text>`. The
-    anchor, status and reply stay. Saving an empty body or pressing q
+    anchor, status and reply stay. Saving an empty or whitespace-only body
+    asks "Delete comment on lines X-Y? [Y/n]", Enter meaning yes, and a
+    yes deletes the comment as |:Revisa-delete| does. Pressing q, or a no,
     keeps the old body. A resolved comment can be edited while
     |:Revisa-resolved| shows it.
+
+:Revisa delete                                                 *:Revisa-delete*
+    Delete a drawn comment. With the cursor on a line of an anchored
+    comment, that comment is chosen; with several there, pick one with
+    |vim.ui.select|. With the cursor on no comment, pick from every comment
+    drawn in the buffer, the outdated ones included, as |:Revisa-edit|
+    does. Each choice is labelled the same way.
+
+    The question "Delete comment on lines X-Y? [Y/n]", or the comment's
+    condition when it has no lines, comes before anything is deleted.
+    Enter or y answers yes: the comment is removed from the store with
+    `revisa delete <id>` and the buffer is redrawn. Any other answer, or
+    dismissing the question, changes nothing. There is no undo.
+
+    Open, resolved and outdated comments can be deleted, in file buffers
+    and in both sides of the diff view. A resolved comment can be deleted
+    while |:Revisa-resolved| shows it. Unlike |:Revisa-edit|, modified
+    buffers are allowed: deleting needs nothing from the file.
 
 :Revisa refresh                                               *:Revisa-refresh*
     Reload comments for the current file.
@@ -298,8 +318,10 @@ Longer bodies can be entered by scrolling inside the editor.
     <C-s>       Save in normal or insert mode.
     q           Cancel in normal mode.
 
-Canceling or saving an empty/whitespace-only body stores nothing. A successful
-save, empty save, or cancel closes the editor and removes its reserved space.
+Canceling stores nothing. On a new comment, saving an empty/whitespace-only
+body stores nothing; on a comment opened by |:Revisa-edit| it asks whether to
+delete the comment instead. A successful save, empty save, or cancel closes
+the editor and removes its reserved space.
 A failed save keeps the editor, body, and reserved space intact so you can retry
 or cancel. Saving also refuses file-buffer edits made while the editor was open.
 
@@ -313,11 +335,15 @@ MAPPINGS                                                      *revisa-mappings*
 <Plug>(revisa-edit)                                        *<Plug>(revisa-edit)*
     Normal mode: |:Revisa-edit|.
 
+<Plug>(revisa-delete)                                    *<Plug>(revisa-delete)*
+    Normal mode: |:Revisa-delete|.
+
 There are no default keymaps. Example user mappings: >
 
     vim.keymap.set("n", "<leader>rc", "<Plug>(revisa-comment)")
     vim.keymap.set("x", "<leader>rc", "<Plug>(revisa-comment)")
     vim.keymap.set("n", "<leader>re", "<Plug>(revisa-edit)")
+    vim.keymap.set("n", "<leader>rd", "<Plug>(revisa-delete)")
     vim.keymap.set("n", "<leader>rr", "<cmd>Revisa review<cr>")
 <
 The changes buffer adds its own buffer-local <CR>, o, R and q keys.
