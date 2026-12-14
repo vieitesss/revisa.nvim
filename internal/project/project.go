@@ -226,6 +226,16 @@ func (p Project) Edit(id, body string) (store.Comment, error) {
 	return c, nil
 }
 
+// Delete removes a comment from the store, whatever its status. It reads
+// the comment first: store.Delete treats an id another writer already
+// removed as no error, and deleting an unknown id must fail.
+func (p Project) Delete(id string) error {
+	if _, err := store.Get(p.Store, id); err != nil {
+		return fmt.Errorf("delete: %w", err)
+	}
+	return store.Delete(p.Store, id)
+}
+
 // Resolve records a reply and resolves a comment that is not yet resolved.
 func (p Project) Resolve(id, reply string) (store.Comment, error) {
 	c, err := store.Get(p.Store, id)

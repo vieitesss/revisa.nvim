@@ -23,6 +23,7 @@ commands:
             --file)
   add       comment on lines of a file
   edit      replace a comment's body (--body)
+  delete    remove a comment
   resolve   resolve a comment with a reply
   prune     delete resolved comments (--branch)
   migrate   move .revisa/ comments into the git store (--branch)
@@ -62,6 +63,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 		err = add(args[1:], stdout, stderr)
 	case "edit":
 		err = edit(args[1:], stdout, stderr)
+	case "delete":
+		err = deleteComment(args[1:], stdout, stderr)
 	case "resolve":
 		err = resolve(args[1:], stdout, stderr)
 	case "prune":
@@ -358,6 +361,30 @@ func edit(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	fmt.Fprintf(stdout, "edited %s\n", c.ID)
+	return nil
+}
+
+// deleteComment is not named delete: that would shadow the builtin in this
+// package.
+func deleteComment(args []string, stdout, stderr io.Writer) error {
+	fl := flag.NewFlagSet("delete", flag.ContinueOnError)
+	fl.SetOutput(stderr)
+	positional, err := parse(fl, args)
+	if err != nil {
+		return err
+	}
+	if len(positional) != 1 {
+		return usageError("delete: pass exactly one comment id")
+	}
+
+	p, err := findProject()
+	if err != nil {
+		return err
+	}
+	if err := p.Delete(positional[0]); err != nil {
+		return err
+	}
+	fmt.Fprintf(stdout, "deleted %s\n", positional[0])
 	return nil
 }
 
