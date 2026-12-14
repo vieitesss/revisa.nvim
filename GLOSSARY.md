@@ -17,7 +17,7 @@ One state of one file under review: the new side at the branch's current text, o
 _Avoid_: Revision, snapshot
 
 **Resolved**:
-The state of a comment an agent has finished with, carrying the agent's reply. A rejected fix gets a new comment.
+The state of a comment an agent has finished with, carrying the agent's reply. A rejected fix gets a new comment. A comment the reviewer no longer wants is deleted, not resolved.
 _Avoid_: Done, closed
 
 **Outdated**:
